@@ -10,7 +10,7 @@ func IsFormatv6(data []byte) bool {
 }
 
 func ParseFormatv6(data []byte) (RuuviData, error) {
-	if len(data) != 26 {
+	if len(data) != 22 { // 0x99 0x04 + data
 		return RuuviData{}, ErrDataLength
 	}
 
@@ -20,7 +20,7 @@ func ParseFormatv6(data []byte) (RuuviData, error) {
 
 	var d dataFormat6
 
-	r := bytes.NewReader(data[2:26])
+	r := bytes.NewReader(data[2:22])
 
 	if err := readBigEndianBinary(r, &d); err != nil {
 		return RuuviData{}, err

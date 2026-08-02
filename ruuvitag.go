@@ -30,6 +30,6 @@ type Acceleration struct {
 	Z int16
 }
 
-func readBigEndianBinary(r io.Reader, data interface{}) error {
+func readBigEndianBinary(r io.Reader, data any) error {
 	return binary.Read(r, binary.BigEndian, data)
 }

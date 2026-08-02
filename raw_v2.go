@@ -24,6 +24,7 @@ func IsRAWv2(data []byte) bool {
 }
 
 func ParseRAWv2(data []byte) (RuuviData, error) {
+	// 24 bytes + 0x99 0x04
 	if len(data) != 26 {
 		return RuuviData{}, ErrDataLength
 	}
