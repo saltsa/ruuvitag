@@ -1,3 +1,3 @@
-module github.com/peterhellberg/ruuvitag
+module github.com/saltsa/ruuvitag
 
-go 1.20
+go 1.26
