@@ -39,7 +39,7 @@ func TestParseRAWv2(t *testing.T) {
 		for _, tt := range []struct {
 			data []byte
 			err  error
-			want RAWv2
+			want RuuviData
 		}{
 			{ // Valid data
 				[]byte{0x99, 0x04,
@@ -49,7 +49,7 @@ func TestParseRAWv2(t *testing.T) {
 					0xCB, 0xB8, 0x33, 0x4C, 0x88, 0x4F,
 				},
 				nil,
-				RAWv2{
+				RuuviData{
 					DataFormat:  5,
 					Temperature: 24.3,
 					Humidity:    53.49,
@@ -74,7 +74,7 @@ func TestParseRAWv2(t *testing.T) {
 					0xCB, 0xB8, 0x33, 0x4C, 0x88, 0x4F,
 				},
 				nil,
-				RAWv2{
+				RuuviData{
 					DataFormat:  5,
 					Temperature: 163.835,
 					Humidity:    163.835,
@@ -99,7 +99,7 @@ func TestParseRAWv2(t *testing.T) {
 					0xCB, 0xB8, 0x33, 0x4C, 0x88, 0x4F,
 				},
 				nil,
-				RAWv2{
+				RuuviData{
 					DataFormat:  5,
 					Temperature: -163.835,
 					Humidity:    0,
@@ -124,7 +124,7 @@ func TestParseRAWv2(t *testing.T) {
 					0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 				},
 				ErrInvalidValues,
-				RAWv2{
+				RuuviData{
 					DataFormat:  5,
 					Temperature: -163.84,
 					Humidity:    163.8375,

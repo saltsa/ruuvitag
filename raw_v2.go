@@ -23,13 +23,13 @@ func IsRAWv2(data []byte) bool {
 	return bytes.HasPrefix(data, manufacturerIDRAWv2)
 }
 
-func ParseRAWv2(data []byte) (RAWv2, error) {
+func ParseRAWv2(data []byte) (RuuviData, error) {
 	if len(data) != 26 {
-		return RAWv2{}, ErrDataLength
+		return RuuviData{}, ErrDataLength
 	}
 
 	if !bytes.HasPrefix(data, manufacturerID) {
-		return RAWv2{}, ErrManufacturerID
+		return RuuviData{}, ErrManufacturerID
 	}
 
 	var d dataFormat5
@@ -37,10 +37,10 @@ func ParseRAWv2(data []byte) (RAWv2, error) {
 	r := bytes.NewReader(data[2:26])
 
 	if err := readBigEndianBinary(r, &d); err != nil {
-		return RAWv2{}, err
+		return RuuviData{}, err
 	}
 
-	return d.toRAWv2()
+	return d.toRuuviData()
 }
 
 type dataFormat5 struct {
@@ -55,8 +55,8 @@ type dataFormat5 struct {
 	MAC         [6]byte
 }
 
-func (d dataFormat5) toRAWv2() (RAWv2, error) {
-	return RAWv2{
+func (d dataFormat5) toRuuviData() (RuuviData, error) {
+	return RuuviData{
 		DataFormat:   d.dataFormat(),
 		Temperature:  d.temperature(),
 		Humidity:     d.humidity(),

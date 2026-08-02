@@ -4,31 +4,18 @@ import "bytes"
 
 var manufacturerFormatV6 = []byte{0x99, 0x04, 0x06}
 
-type Formatv6 struct {
-	DataFormat   uint8        // 5
-	Temperature  float64      // in 0.005 degrees
-	Humidity     float64      // in 0.0025% (0-163.83% range, though realistically 0-100%)
-	Pressure     uint32       // in 1 Pa units, with offset of -50 000 Pa
-	Acceleration Acceleration // -32000 to 32000 (mG), however the sensor on RuuviTag supports only 16 G max
-	Battery      uint16       // in mV. first 11 bits is the battery voltage
-	TXPower      int8         // last 5 bits unsigned are the TX power (in 2dBm steps)
-	Movement     uint8        // incremented by motion detection interrupts from accelerometer
-	Sequence     uint16       // each time a measurement is taken, this is incremented by one, used for measurement de-duplication
-	MAC          [6]byte      // 48bit MAC address
-}
-
 // IsRAWv2 tests wether the byte slice data begins with the prefix 0x99 0x4 0x5
 func IsFormatv6(data []byte) bool {
 	return bytes.HasPrefix(data, manufacturerFormatV6)
 }
 
-func ParseFormatv6(data []byte) (Formatv6, error) {
+func ParseFormatv6(data []byte) (RuuviData, error) {
 	if len(data) != 26 {
-		return Formatv6{}, ErrDataLength
+		return RuuviData{}, ErrDataLength
 	}
 
 	if !bytes.HasPrefix(data, manufacturerID) {
-		return Formatv6{}, ErrManufacturerID
+		return RuuviData{}, ErrManufacturerID
 	}
 
 	var d dataFormat6
@@ -36,10 +23,10 @@ func ParseFormatv6(data []byte) (Formatv6, error) {
 	r := bytes.NewReader(data[2:26])
 
 	if err := readBigEndianBinary(r, &d); err != nil {
-		return Formatv6{}, err
+		return RuuviData{}, err
 	}
 
-	return d.toFormatv6()
+	return d.toRuuviData()
 }
 
 type dataFormat6 struct {
@@ -58,12 +45,17 @@ type dataFormat6 struct {
 	MAC         [3]byte
 }
 
-func (d dataFormat6) toFormatv6() (Formatv6, error) {
-	return Formatv6{
+func (d dataFormat6) toRuuviData() (RuuviData, error) {
+	return RuuviData{
 		DataFormat:  d.dataFormat(),
 		Temperature: d.temperature(),
 		Humidity:    d.humidity(),
 		Pressure:    d.pressure(),
+		PM25:        uint16(d.pm25()),
+		CO2:         uint16(d.co2()),
+		VOCIndex:    d.vocIndex(),
+		NOX:         d.noxIndex(),
+		Luminosity:  d.luminosity(),
 		Sequence:    d.sequence(),
 		MAC:         d.mac(),
 	}, d.validate()
@@ -94,6 +86,27 @@ func (d dataFormat6) humidity() float64 {
 
 func (d dataFormat6) pressure() uint32 {
 	return uint32(d.Pressure) + 50000
+}
+
+func (d dataFormat6) pm25() uint16 {
+	return (d.PM25)
+}
+
+func (d dataFormat6) vocIndex() uint16 {
+	// lsb from flags b6
+
+	return uint16(d.VOCIndex) | ((uint16(d.Flags) & 0x40) << 2)
+}
+func (d dataFormat6) co2() uint16 {
+	return d.CO2
+}
+func (d dataFormat6) noxIndex() uint16 {
+	// lsb from flags b7
+	return uint16(d.NOX) | ((uint16(d.Flags) & 0x80) << 1)
+}
+
+func (d dataFormat6) luminosity() byte {
+	return d.Luminosity
 }
 
 func (d dataFormat6) sequence() uint16 {
