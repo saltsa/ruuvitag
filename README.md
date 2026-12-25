@@ -10,9 +10,9 @@
 This is a Go package for decoding [RuuviTag](https://ruuvi.com/ruuvitag-specs/) sensor data.
 
 Currently supports the
-[RAWv1](https://github.com/ruuvi/ruuvi-sensor-protocols/blob/master/dataformat_03.md) and
-[RAWv2](https://github.com/ruuvi/ruuvi-sensor-protocols/blob/master/dataformat_05.md) data formats.
-
+[RAWv1](https://docs.ruuvi.com/communication/bluetooth-advertisements/data-format-3-rawv1),
+[RAWv2](https://docs.ruuvi.com/communication/bluetooth-advertisements/data-format-5-rawv2) and
+[v6](https://docs.ruuvi.com/communication/bluetooth-advertisements/data-format-6) data formats.
 ## Requirements
 
  - <https://ruuvi.com/ruuvitag-specs/> - RuuviTag Environmental Sensor

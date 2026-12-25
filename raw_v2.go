@@ -1,6 +1,9 @@
 package ruuvitag
 
-import "bytes"
+import (
+	"bytes"
+	"math"
+)
 
 var manufacturerIDRAWv2 = []byte{0x99, 0x4, 0x5}
 
@@ -72,10 +75,9 @@ func (d dataFormat5) toRuuviData() (RuuviData, error) {
 }
 
 func (d dataFormat5) validate() error {
+	// missing humidity and pressure are ok
 	switch {
 	case
-		d.Humidity == 65535,
-		d.Pressure == 65535,
 		d.Movement == 255,
 		d.Sequence == 65535,
 		d.PowerInfo>>5 == 2047,
@@ -95,11 +97,19 @@ func (d dataFormat5) temperature() float64 {
 }
 
 func (d dataFormat5) humidity() float64 {
+	// Ruuvitag Pro does not have humidity
+	if d.Humidity == 0xffff {
+		return math.NaN()
+	}
 	return float64(d.Humidity) * 0.0025
 }
 
-func (d dataFormat5) pressure() uint32 {
-	return uint32(d.Pressure) + 50000
+func (d dataFormat5) pressure() float64 {
+	// Ruuvitag Pro does not have pressure
+	if d.Pressure == 0xffff {
+		return math.NaN()
+	}
+	return float64(d.Pressure) + 50000
 }
 
 func (d dataFormat5) acceleration() Acceleration {

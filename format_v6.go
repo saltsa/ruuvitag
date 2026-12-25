@@ -84,8 +84,8 @@ func (d dataFormat6) humidity() float64 {
 	return float64(d.Humidity) * 0.0025
 }
 
-func (d dataFormat6) pressure() uint32 {
-	return uint32(d.Pressure) + 50000
+func (d dataFormat6) pressure() float64 {
+	return float64(d.Pressure) + 50000
 }
 
 func (d dataFormat6) pm25() uint16 {

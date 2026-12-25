@@ -4,7 +4,7 @@ type RuuviData struct {
 	DataFormat   uint8   // 5
 	Temperature  float64 // in 0.005 degrees
 	Humidity     float64 // in 0.0025% (0-163.83% range, though realistically 0-100%)
-	Pressure     uint32  // in 1 Pa units, with offset of -50 000 Pa
+	Pressure     float64 // in 1 Pa units, with offset of -50 000 Pa
 	PM25         uint16
 	CO2          uint16
 	VOCIndex     uint16
