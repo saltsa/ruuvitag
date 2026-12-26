@@ -1,26 +1,21 @@
 package ruuvitag
 
 import (
+	"bytes"
 	"encoding/binary"
+	"errors"
 	"io"
 )
 
 // Prefix for manufacturer data handled by this package
 var manufacturerID = []byte{0x99, 0x4}
 
-// Error type
-type Error string
-
-// Error value
-func (e Error) Error() string {
-	return string(e)
-}
-
 // Error constants
-const (
-	ErrDataLength     = Error("unexpected Manufacturer data length")
-	ErrInvalidValues  = Error("invalid values")
-	ErrManufacturerID = Error("unknown Manufacturer ID")
+var (
+	ErrDataLength        = errors.New("unexpected Manufacturer data length")
+	ErrInvalidValues     = errors.New("invalid values")
+	ErrManufacturerID    = errors.New("unknown Manufacturer ID")
+	ErrUnknownDataFormat = errors.New("unknown Ruuvi dataformat")
 )
 
 // Acceleration vector in mG
@@ -32,4 +27,17 @@ type Acceleration struct {
 
 func readBigEndianBinary(r io.Reader, data any) error {
 	return binary.Read(r, binary.BigEndian, data)
+}
+
+func ParseRAWData(data []byte) (rd RuuviData, err error) {
+	if !bytes.HasPrefix(data, manufacturerID) {
+		err = ErrManufacturerID
+		return
+	} else if IsRAWv2(data) {
+		rd, err = ParseRAWv2(data)
+	} else if IsFormatv6(data) {
+		rd, err = ParseFormatv6(data)
+	}
+	err = ErrUnknownDataFormat
+	return
 }

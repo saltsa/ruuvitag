@@ -10,7 +10,7 @@ func IsFormatv6(data []byte) bool {
 }
 
 func ParseFormatv6(data []byte) (RuuviData, error) {
-	if len(data) != 22 { // 0x99 0x04 + data
+	if len(data) < 22 { // 0x99 0x04 + data
 		return RuuviData{}, ErrDataLength
 	}
 
@@ -26,7 +26,7 @@ func ParseFormatv6(data []byte) (RuuviData, error) {
 		return RuuviData{}, err
 	}
 
-	return d.toRuuviData()
+	return d.toRuuviData(data)
 }
 
 type dataFormat6 struct {
@@ -45,7 +45,7 @@ type dataFormat6 struct {
 	MAC         [3]byte
 }
 
-func (d dataFormat6) toRuuviData() (RuuviData, error) {
+func (d dataFormat6) toRuuviData(rawData []byte) (RuuviData, error) {
 	return RuuviData{
 		DataFormat:  d.dataFormat(),
 		Temperature: d.temperature(),
@@ -58,6 +58,8 @@ func (d dataFormat6) toRuuviData() (RuuviData, error) {
 		Luminosity:  d.luminosity(),
 		Sequence:    d.sequence(),
 		MAC:         d.mac(),
+
+		RAWData: rawData,
 	}, d.validate()
 }
 

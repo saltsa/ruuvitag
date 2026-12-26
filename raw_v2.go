@@ -44,7 +44,7 @@ func ParseRAWv2(data []byte) (RuuviData, error) {
 		return RuuviData{}, err
 	}
 
-	return d.toRuuviData()
+	return d.toRuuviData(data)
 }
 
 type dataFormat5 struct {
@@ -59,7 +59,7 @@ type dataFormat5 struct {
 	MAC         [6]byte
 }
 
-func (d dataFormat5) toRuuviData() (RuuviData, error) {
+func (d dataFormat5) toRuuviData(rawData []byte) (RuuviData, error) {
 	return RuuviData{
 		DataFormat:   d.dataFormat(),
 		Temperature:  d.temperature(),
@@ -71,6 +71,8 @@ func (d dataFormat5) toRuuviData() (RuuviData, error) {
 		Movement:     d.movement(),
 		Sequence:     d.sequence(),
 		MAC:          d.mac(),
+
+		RAWData: rawData,
 	}, d.validate()
 }
 

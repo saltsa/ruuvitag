@@ -11,7 +11,7 @@ func TestVoc(t *testing.T) {
 		Flags:    0b0100_0000,
 		VOCIndex: 252,
 	}
-	rd, err := src.toRuuviData()
+	rd, err := src.toRuuviData(nil)
 	if err != nil {
 		t.Fatalf("toruuvidata failed: %s", err)
 	}
@@ -29,7 +29,7 @@ func TestNox(t *testing.T) {
 		NOX:   252,
 	}
 
-	rd, err := src.toRuuviData()
+	rd, err := src.toRuuviData(nil)
 	if err != nil {
 		t.Fatalf("toruuvidata failed: %s", err)
 	}

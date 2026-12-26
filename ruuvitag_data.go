@@ -17,4 +17,6 @@ type RuuviData struct {
 	Movement     uint8        // incremented by motion detection interrupts from accelerometer
 	Sequence     uint16       // each time a measurement is taken, this is incremented by one, used for measurement de-duplication
 	MAC          [6]byte      // 48bit MAC address
+
+	RAWData []byte
 }
